@@ -58,6 +58,24 @@ EXPECT_JSON = """
         "Suggestions": [],
         "Span": [
           3,
+          7
+        ],
+        "Check": "Microsoft.SentenceCase",
+        "Description": "",
+        "Link": "https://learn.microsoft.com/en-us/style-guide/capitalization",
+        "Message": "Capitalize the first word of the sentence 'hello...'.",
+        "Severity": "suggestion",
+        "Match": "hello",
+        "Line": 2
+      },
+      {
+        "Action": {
+          "Name": "",
+          "Params": null
+        },
+        "Suggestions": [],
+        "Span": [
+          3,
           13
         ],
         "Check": "Microsoft.Headings",
