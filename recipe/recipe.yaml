@@ -24,19 +24,11 @@ build:
   script:
     interpreter: python
     content: |-
-      import shutil, pathlib, json
-      src = pathlib.Path(f"${{ SRC_DIR }}") / "${{ vale_name }}"
-      rules = src
-      meta = json.loads((rules / "meta.json").read_text(encoding="utf-8"))
-      print(meta)
-      assert meta["vale_version"] == f">=${{ vale_min }}"
-      vale_path = pathlib.Path("${{ PREFIX }}") / f"${{ styles }}"
-      [
-        [d.parent.mkdir(parents=True, exist_ok=True), shutil.copytree(s, d)]
-        for s, d in {
-          rules: vale_path / src.name,
-        }.items()
-      ]
+      import shutil, pathlib
+      src = pathlib.Path("${{ SRC_DIR }}") / "${{ vale_name }}"
+      dest = pathlib.Path("${{ PREFIX }}") / f"${{ styles }}/{src.name}"
+      dest.parent.mkdir(parents=True, exist_ok=True)
+      shutil.copytree(src, dest)
 requirements:
   build:
     - python *
@@ -56,6 +48,7 @@ tests:
     script:
       env:
         VALE_PKG_NAME: ${{ vale_name }}
+        VALE_MIN: ${{ vale_min }}
       file: run_test.py
 
 about:

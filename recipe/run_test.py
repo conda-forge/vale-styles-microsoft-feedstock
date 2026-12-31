@@ -21,6 +21,7 @@ from pytest import fixture
 # env
 VALE_NAME = os.environ["VALE_PKG_NAME"]
 VALE_PATH = Path(sys.prefix) / "share/vale/styles"
+VALE_MIN = os.environ["VALE_MIN"]
 
 # constants
 PYTEST_ARGS = ["-svv", "--color=yes"]
@@ -94,6 +95,13 @@ EXPECT_JSON = """
 def test_vale_path() -> None:
     res = _run_vale_json("ls-dirs")
     assert str(VALE_PATH) in res.stdout, f"`{VALE_PATH}` was not found"
+
+
+def test_vale_meta_version() -> None:
+    meta_path = VALE_PATH / VALE_NAME / "meta.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    print(meta)
+    assert meta["vale_version"] == f">={VALE_MIN}"
 
 
 def test_style_in_vale_path(a_markdown_file_with_issue: Path) -> None:
