@@ -2,17 +2,12 @@
 schema_version: 1
 
 context:
-  version: "0.16.0"
+  version: "0.17.0"
   vale_name: Microsoft
   summary: Microsoft rules for vale grammar and style checker
+  vale_min: "3.4.1"
   # well-known
   styles: share/vale/styles
-  # os
-  export: ${{ "export" if unix else "set " }}
-  mkdir_p: ${{ "mkdir -p" if unix else "md" }}
-  slash: ${{ "/" if unix else "\\" }}
-  cp_r: ${{ "cp -r" if unix else "copy" }}
-  os_styles: ${{ slash }}${{ styles | split("/") | join(slash) }}${{ slash }}
 
 package:
   name: vale-styles-microsoft
@@ -20,19 +15,25 @@ package:
 
 source:
   url: https://github.com/errata-ai/${{ vale_name }}/releases/download/v${{ version }}/${{ vale_name }}.zip
-  sha256: ea6d6cea67410996754ac856df365568c0c2f069eef8fb57e25a7d0be7919123
+  sha256: 866e58978211532bcdab1ac940dc06c9e98c0ef707d79a7cb3b94b262435cce0
   target_directory: ${{ vale_name }}
 
 build:
   number: 0
   noarch: generic
   script:
-    - ${{ mkdir_p }} "${{ PREFIX }}${{ os_styles }}}"
-    - ${{ cp_r }} "${{ vale_name }}" "${{ PREFIX }}${{ os_styles }}${{ slash }}${{ vale_name }}"
-
+    interpreter: python
+    content: |-
+      import shutil, pathlib
+      src = pathlib.Path("${{ SRC_DIR }}") / "${{ vale_name }}"
+      dest = pathlib.Path("${{ PREFIX }}") / f"${{ styles }}/{src.name}"
+      dest.parent.mkdir(parents=True, exist_ok=True)
+      shutil.copytree(src, dest)
 requirements:
+  build:
+    - python *
   run:
-    - vale
+    - vale >=${{ vale_min }}
 
 tests:
   - package_contents:
@@ -47,6 +48,7 @@ tests:
     script:
       env:
         VALE_PKG_NAME: ${{ vale_name }}
+        VALE_MIN: ${{ vale_min }}
       file: run_test.py
 
 about:
