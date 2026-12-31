@@ -33,7 +33,7 @@ requirements:
   build:
     - python *
   run:
-    - vale
+    - vale >=${{ vale_min }}
 
 tests:
   - package_contents:
