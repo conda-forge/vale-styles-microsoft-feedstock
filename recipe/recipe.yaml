@@ -2,7 +2,7 @@
 schema_version: 1
 
 context:
-  version: "0.16.0"
+  version: "0.17.0"
   vale_name: Microsoft
   summary: Microsoft rules for vale grammar and style checker
   # well-known
@@ -20,7 +20,7 @@ package:
 
 source:
   url: https://github.com/errata-ai/${{ vale_name }}/releases/download/v${{ version }}/${{ vale_name }}.zip
-  sha256: ea6d6cea67410996754ac856df365568c0c2f069eef8fb57e25a7d0be7919123
+  sha256: 866e58978211532bcdab1ac940dc06c9e98c0ef707d79a7cb3b94b262435cce0
   target_directory: ${{ vale_name }}
 
 build:
