@@ -5,14 +5,9 @@ context:
   version: "0.17.0"
   vale_name: Microsoft
   summary: Microsoft rules for vale grammar and style checker
+  vale_min: "3.4.1"
   # well-known
   styles: share/vale/styles
-  # os
-  export: ${{ "export" if unix else "set " }}
-  mkdir_p: ${{ "mkdir -p" if unix else "md" }}
-  slash: ${{ "/" if unix else "\\" }}
-  cp_r: ${{ "cp -r" if unix else "copy" }}
-  os_styles: ${{ slash }}${{ styles | split("/") | join(slash) }}${{ slash }}
 
 package:
   name: vale-styles-microsoft
@@ -27,10 +22,24 @@ build:
   number: 0
   noarch: generic
   script:
-    - ${{ mkdir_p }} "${{ PREFIX }}${{ os_styles }}}"
-    - ${{ cp_r }} "${{ vale_name }}" "${{ PREFIX }}${{ os_styles }}${{ slash }}${{ vale_name }}"
-
+    interpreter: python
+    content: |-
+      import shutil, pathlib, json
+      src = pathlib.Path(f"${{ SRC_DIR }}") / "${{ vale_name }}"
+      rules = src
+      meta = json.loads((rules / "meta.json").read_text(encoding="utf-8"))
+      print(meta)
+      assert meta["vale_version"] == f">=${{ vale_min }}"
+      vale_path = pathlib.Path("${{ PREFIX }}") / f"${{ styles }}"
+      [
+        [d.parent.mkdir(parents=True, exist_ok=True), shutil.copytree(s, d)]
+        for s, d in {
+          rules: vale_path / src.name,
+        }.items()
+      ]
 requirements:
+  build:
+    - python *
   run:
     - vale
 
